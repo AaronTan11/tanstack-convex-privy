@@ -40,3 +40,32 @@ export const deleteTodo = mutation({
 		return { success: true };
 	},
 });
+
+// Functions for HTTP actions with Privy authentication
+export const createWithUserId = mutation({
+	args: {
+		text: v.string(),
+		userId: v.string(),
+	},
+	handler: async (ctx, args) => {
+		const newTodoId = await ctx.db.insert("todos", {
+			text: args.text,
+			completed: false,
+			userId: args.userId,
+			createdAt: Date.now(),
+		});
+		return await ctx.db.get(newTodoId);
+	},
+});
+
+export const getByUserId = query({
+	args: {
+		userId: v.string(),
+	},
+	handler: async (ctx, args) => {
+		return await ctx.db
+			.query("todos")
+			.filter((q) => q.eq(q.field("userId"), args.userId))
+			.collect();
+	},
+});
